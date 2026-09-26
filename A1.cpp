@@ -68,13 +68,18 @@ void grayScale (Image &image) {
 }
 
 void flip(Image &image) {
-
-    cout << "\n" << "Directions :" << "\n";
-    cout << "1. Horizontally  2. Vertically" << "\n";
-    cout << "Choose: ";
-
     int dir;
-    cin >> dir;
+    while (true) {
+        cout << "\n" << "Directions :" << "\n";
+        cout << "1. Horizontally  2. Vertically" << "\n";
+        cout << "Choose: ";
+        cin >> dir;
+        if (dir != 1 && dir != 2) {
+            cout << "Invalid Direction \n";
+            continue;
+        }
+        break;
+    }
 
     Image flipped(image.width, image.height);
 
@@ -90,10 +95,6 @@ void flip(Image &image) {
                     flipped(i,j,k) =
                         image(i, image.height - 1 - j, k);
                 }
-                else {
-                    cout << "Invalid direction!" << "\n";
-                }
-
             }
         }
     }
