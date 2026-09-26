@@ -17,10 +17,10 @@ void BlackWhite (Image& image){
     }
 
 }
+cout << "Black/White Applied \n " ;
 }
 
-void Rotate(Image& image, Image& image2, int angle)
-{
+void Rotate(Image& image, Image& image2, int angle){
     if (angle != 90 && angle != 180 && angle != 270)
     {
         cout << "Incorrect choice. Choose 90, 180, or 270." << endl;
@@ -48,6 +48,7 @@ void Rotate(Image& image, Image& image2, int angle)
             }
         }
     }
+    cout << "Rotation Applied \n" ;
 }
 
 void grayScale (Image &image) {
@@ -132,8 +133,8 @@ int main() {
                 string fileName;
                 cout << "Enter image filename: ";
                 cin >> fileName;
-
-                image = Image(fileName);
+                string path = "SampleImages/" + fileName + ".jpg";
+                image = Image(path);
 
                 loaded = true;
                 cout << "Image loaded successfully!\n";
@@ -173,6 +174,7 @@ int main() {
                 
                 
                 Rotate(image,image2,angle) ;
+                image = image2;
                 break;
             }
 
@@ -194,8 +196,9 @@ int main() {
                 string outputName;
                 cout << "Enter output filename: ";
                 cin >> outputName;
+                string path2 = outputName + ".jpg" ;
 
-                image.saveImage(outputName);
+                image.saveImage(path2);
 
                 cout << "Image saved!\n";
                 break;
