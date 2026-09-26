@@ -3,6 +3,52 @@
 using namespace std;
 #define ll long long
 
+void BlackWhite (Image& image){
+ for (int i = 0;i <image.width;i++){
+    for(int j = 0;j <image.height;j++){
+        for (int k = 0;k< image.channels;k++){
+          if ((image (i,j,0) + image (i,j,1) + image (i,j,2)) / 3 >= 89){
+            image (i,j,k) = 255 ;
+          }
+          else{
+            image (i,j,k) = 0;
+          }
+        }
+    }
+
+}
+}
+
+void Rotate(Image& image, Image& image2, int angle)
+{
+    if (angle != 90 && angle != 180 && angle != 270)
+    {
+        cout << "Incorrect choice. Choose 90, 180, or 270." << endl;
+        return;
+    }
+
+    for (int i = 0; i < image.width; i++)
+    {
+        for (int j = 0; j < image.height; j++)
+        {
+            for (int k = 0; k < image.channels; k++)
+            {
+                if (angle == 90)
+                {
+                    image2(image.height - 1 - j, i, k) = image(i, j, k);
+                }
+                else if (angle == 180)
+                {
+                    image2(image.width - 1 - i, image.height - 1 - j, k) = image(i, j, k);
+                }
+                else if (angle == 270)
+                {
+                    image2(j, image.width - 1 - i, k) = image(i, j, k);
+                }
+            }
+        }
+    }
+}
 
 void grayScale (Image &image) {
     for (int i = 0; i < image.width; ++i) {
@@ -58,6 +104,8 @@ void flip(Image &image) {
 int main() {
 
     Image image;
+    Image image2;
+    int angle;
 
     bool loaded = false;
 
@@ -68,6 +116,8 @@ int main() {
         cout << "1. Load Image" << "\n";
         cout << "2. Grayscale" << "\n";
         cout << "3. Flip" << "\n";
+        cout << "4. Rotate" <<"\n" ;
+        cout <<"5. Black and white" <<"\n" ;
         cout << "9. Save" << "\n";
         cout << "0. Exit" << "\n";
         cout << "Choose: ";
@@ -105,6 +155,35 @@ int main() {
                 }
                 flip(image);
                 break;
+            }
+
+            case 4: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                    cout << "Enter rotation angle: ";
+                    cin >> angle;
+                    if (angle == 90 || angle == 270){
+                     image2 = Image(image.height, image.width);
+                     }
+                    else if (angle == 180){
+                     image2 = Image(image.width, image.height);
+                     }
+                
+                
+                Rotate(image,image2,angle) ;
+                break;
+            }
+
+            case 5: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+
+              BlackWhite(image) ;
+              break;
             }
 
             case 9: {
