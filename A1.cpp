@@ -103,11 +103,52 @@ void flip(Image &image) {
 
 }
 
+void invert(Image &image) {
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+            for (int k = 0; k < 3; k++) {
+
+
+                image(i,j,k) = 255 - image(i,j,k);
+            }
+        }
+    }
+    cout << "Invert Apllied\n";
+}
+void Darken_lighten(Image &image){
+    int x;
+    while (true) {
+        cout << "\n" << " dim or lighten :" << "\n";
+        cout << "1. dim  2. lighten" << "\n";
+        cout << "Choose: ";
+        cin >> x;
+        if (x != 1 && x != 2) {
+            cout << "Invalid Input \n";
+            continue;
+        }
+        break;
+    }
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+            for (int k = 0; k < 3; k++) {
+                if (x == 1) {
+                    image(i,j,k)=image(i,j,k)*0.5;
+
+                }
+                else if (x == 2) {
+                    image(i, j, k) = min(255,int(image(i, j, k) * 1.5));
+                }
+            }
+        }
+    }
+    cout << "Darken_Lightened Applied\n";
+}
+
+
 int main() {
 
     Image image;
-    Image image2;
-    int angle;
+
 
     bool loaded = false;
 
@@ -120,6 +161,8 @@ int main() {
         cout << "3. Flip" << "\n";
         cout << "4. Rotate" <<"\n" ;
         cout <<"5. Black and white" <<"\n" ;
+        cout <<"6. Invert Image" <<"\n" ;
+        cout <<"7. Darken_Lighten" <<"\n" ;
         cout << "9. Save" << "\n";
         cout << "0. Exit" << "\n";
         cout << "Choose: ";
@@ -160,6 +203,8 @@ int main() {
             }
 
             case 4: {
+                Image image2;
+                int angle;
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
@@ -188,7 +233,22 @@ int main() {
               BlackWhite(image) ;
               break;
             }
-
+            case 6: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                invert(image);
+                break;
+            }
+            case 7: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                Darken_lighten(image);
+                break;
+            }
             case 9: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
