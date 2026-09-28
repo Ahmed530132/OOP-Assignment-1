@@ -48,6 +48,7 @@ void Rotate(Image& image, Image& image2, int angle){
             }
         }
     }
+    image = image2;
     cout << "Rotation Applied \n" ;
 }
 
@@ -220,7 +221,7 @@ int main() {
                 
                 
                 Rotate(image,image2,angle) ;
-                image = image2;
+         
                 break;
             }
 
