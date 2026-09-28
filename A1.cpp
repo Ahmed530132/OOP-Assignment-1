@@ -3,6 +3,167 @@
 using namespace std;
 #define ll long long
 
+
+void resize(Image& image){
+    int inputOption, newWidth, newHeight;
+    double newRatio, widthRatio, heightRatio;
+    Image newImage; 
+    cout << "Enter: 1. New dimensions  2. Ratio \n";
+    if (!(cin >> inputOption)) {
+        cout << "Invalid format! \n" << "Integer is the only supported format \n";
+        return;
+    }
+    while(inputOption != 1 && inputOption != 2){
+        cout << "Invalid input! \n" << "Please, enter a valid option: 1. New dimensions  2. Ratio \n";
+        if (!(cin >> inputOption)) {
+        cout << "Invalid format! \n" << "Integer is the only supported format \n";
+        return;
+        }
+    }
+    if (inputOption == 1){
+        cout << "Please, enter new width: \n";
+        if (!(cin >> newWidth)) {
+        cout << "Invalid format! \n" << "Integer is the only supported format \n";
+        return;
+        }
+        while (newWidth <= 0){
+            cout << "Invalid dimension!\n" << "Please, enter a valid new width \n";
+            if (!(cin >> newWidth)) {
+                cout << "Invalid format! \n" << "Integer is the only supported format \n";
+                return;
+            }
+        } 
+        cout << "Please, enter new height: \n";
+        if (!(cin >> newHeight)) {
+            cout << "Invalid format! \n" << "Integer is the only supported format \n";
+            return;
+        }
+        while (newHeight <= 0){
+            cout << "Invalid dimension!\n" << "Please, enter a valid new height \n";
+            if (!(cin >> newHeight)) {
+                cout << "Invalid format! \n" << "Integer is the only supported format \n";
+                return;
+            }
+        } 
+        newImage = Image(newWidth,newHeight); 
+        widthRatio = double(image.width) / newWidth;
+        heightRatio = double(image.height) / newHeight;
+    }
+    else if (inputOption == 2){
+        cout << "Please, enter new ratio: \n";
+        if (!(cin >> newRatio)) {
+        cout << "Invalid format! \n" << "Integer/float are the only supported formats \n";
+        return;
+        }
+        while (newRatio <= 0){
+            cout << "Invalid ratio!\n" << "Please, enter a valid new ratio \n";
+            if (!(cin >> newRatio)) {
+                cout << "Invalid format! \n" << "Integer/float is the only supported format \n";
+                return;
+            }
+        }
+        widthRatio = heightRatio = 1 / newRatio;
+        newImage = Image(round(newRatio * image.width), round(newRatio * image.height));
+        
+    }
+    for (int i = 0; i < newImage.width; i++){
+        for (int j = 0; j < newImage.height; j++){
+            int oldI = min(int(round(i * widthRatio)), image.width - 1);
+            int oldJ = min(int(round(j * heightRatio)), image.height - 1);
+            for (int k = 0; k < image.channels; k++){
+                newImage(i,j,k) = image(oldI, oldJ, k);
+            }
+        }
+    }
+    image = newImage;
+    cout << "Resize Applied \n";
+    return;
+}
+
+void frame (Image& image){
+
+    int designPreference, colourPreference;
+    short R, G, B;
+
+    cout << "Select frame design: 1. Fancy  2. Simple \n";
+
+    while (true) { 
+        if (!(cin >> designPreference)) { 
+            cout << "Invalid format! \n" << "Integer is the only supported format.\n";
+            return; 
+        }
+        if (designPreference != 1 && designPreference != 2){
+            cout << "The design you entered isn't supported! \n" << "Please, enter a valid design: \n";
+            cout << "1. Fancy  2. Simple \n";
+            continue;
+        }
+        break;    
+    }
+
+    cout << "Choose a colour: 1. Red  2. Black  3. Green  4. Blue  5. Gold  6. White \n";
+
+    while (true) {
+        if (!(cin >> colourPreference)) { 
+            cout << "Invalid format! \n" << "Integer is the only supported format.\n";
+            return; 
+        }
+        if (colourPreference > 6 || colourPreference < 1){
+            cout << "The colour you entered isn't supported! \n" << "Please, enter a valid colour: \n";
+            cout << "1. Red  2. Black  3. Green  4. Blue  5. Gold  6. White \n";
+            continue;
+        }
+        break;    
+    }
+
+    switch (colourPreference) {
+        case 1: R = 255; G = 0; B = 0; break;
+        case 2: R = 0; G = 0; B = 0; break;
+        case 3: R = 0; G = 255; B = 0; break;
+        case 4: R = 0; G = 0; B = 255; break;
+        case 5: R = 255; G = 215; B = 0; break;
+        case 6: R = 255; G = 255; B = 255; break;
+    }
+    int size = min(image.height, image.width) / 40;
+
+    if (size < 1) size = 1;
+
+    for (int i = 0; i < image.width; i++){
+        for (int j = 0; j < image.height; j++){
+            if ((i < size || j < size)  || (i >= (image.width - size) || j >= (image.height - size))){
+                image.setPixel(i,j,0,R);
+                image.setPixel(i,j,1,G);
+                image.setPixel(i,j,2,B);
+            }
+        }
+    }
+
+    if (designPreference == 1){
+        for (int i = 0; i < image.width; i++){
+            for (int j = 0; j < image.height; j++){
+                for (int k = 3; k <= 7; k += 2){
+                    if ((i < (size * k) && i > (size * (k - 1)) && j < (size * k)) || (j < (size * k) && j > (size * (k - 1)) && i < (size * k))){
+                        image.setPixel(i,j,0,R);
+                        image.setPixel(i,j,1,G);
+                        image.setPixel(i,j,2,B);
+                        for (short l = 0; l < image.channels; l++){
+                            image(image.width - 1 - i, image.height - 1 - j, l) = image(i,j,l);
+                        }
+                    }
+                    if ((i > (image.width - (size * k)) && i < (image.width - (size * (k - 1))) && j < (size * k)) || (j < (size * k) && j > (size * (k - 1)) && i > (image.width - (size * k)))){
+                        image.setPixel(i,j,0,R);
+                        image.setPixel(i,j,1,G);
+                        image.setPixel(i,j,2,B);
+                        for (short l = 0; l < image.channels; l++){
+                            image(image.width - 1 - i, image.height - 1 - j, l) = image(i,j,l);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    cout << "Frame Applied \n";
+    return;
+}
 void BlackWhite (Image& image){
  for (int i = 0;i <image.width;i++){
     for(int j = 0;j <image.height;j++){
