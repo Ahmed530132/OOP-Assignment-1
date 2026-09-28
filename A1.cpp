@@ -3,6 +3,167 @@
 using namespace std;
 #define ll long long
 
+
+void resize(Image& image){
+    int inputOption, newWidth, newHeight;
+    double newRatio, widthRatio, heightRatio;
+    Image newImage; 
+    cout << "Enter: 1. New dimensions  2. Ratio \n";
+    if (!(cin >> inputOption)) {
+        cout << "Invalid format! \n" << "Integer is the only supported format \n";
+        return;
+    }
+    while(inputOption != 1 && inputOption != 2){
+        cout << "Invalid input! \n" << "Please, enter a valid option: 1. New dimensions  2. Ratio \n";
+        if (!(cin >> inputOption)) {
+        cout << "Invalid format! \n" << "Integer is the only supported format \n";
+        return;
+        }
+    }
+    if (inputOption == 1){
+        cout << "Please, enter new width: \n";
+        if (!(cin >> newWidth)) {
+        cout << "Invalid format! \n" << "Integer is the only supported format \n";
+        return;
+        }
+        while (newWidth <= 0){
+            cout << "Invalid dimension!\n" << "Please, enter a valid new width \n";
+            if (!(cin >> newWidth)) {
+                cout << "Invalid format! \n" << "Integer is the only supported format \n";
+                return;
+            }
+        } 
+        cout << "Please, enter new height: \n";
+        if (!(cin >> newHeight)) {
+            cout << "Invalid format! \n" << "Integer is the only supported format \n";
+            return;
+        }
+        while (newHeight <= 0){
+            cout << "Invalid dimension!\n" << "Please, enter a valid new height \n";
+            if (!(cin >> newHeight)) {
+                cout << "Invalid format! \n" << "Integer is the only supported format \n";
+                return;
+            }
+        } 
+        newImage = Image(newWidth,newHeight); 
+        widthRatio = double(image.width) / newWidth;
+        heightRatio = double(image.height) / newHeight;
+    }
+    else if (inputOption == 2){
+        cout << "Please, enter new ratio: \n";
+        if (!(cin >> newRatio)) {
+        cout << "Invalid format! \n" << "Integer/float are the only supported formats \n";
+        return;
+        }
+        while (newRatio <= 0){
+            cout << "Invalid ratio!\n" << "Please, enter a valid new ratio \n";
+            if (!(cin >> newRatio)) {
+                cout << "Invalid format! \n" << "Integer/float is the only supported format \n";
+                return;
+            }
+        }
+        widthRatio = heightRatio = 1 / newRatio;
+        newImage = Image(round(newRatio * image.width), round(newRatio * image.height));
+        
+    }
+    for (int i = 0; i < newImage.width; i++){
+        for (int j = 0; j < newImage.height; j++){
+            int oldI = min(int(round(i * widthRatio)), image.width - 1);
+            int oldJ = min(int(round(j * heightRatio)), image.height - 1);
+            for (int k = 0; k < image.channels; k++){
+                newImage(i,j,k) = image(oldI, oldJ, k);
+            }
+        }
+    }
+    image = newImage;
+    cout << "Resize Applied \n";
+    return;
+}
+
+void frame (Image& image){
+
+    int designPreference, colourPreference;
+    short R, G, B;
+
+    cout << "Select frame design: 1. Fancy  2. Simple \n";
+
+    while (true) { 
+        if (!(cin >> designPreference)) { 
+            cout << "Invalid format! \n" << "Integer is the only supported format.\n";
+            return; 
+        }
+        if (designPreference != 1 && designPreference != 2){
+            cout << "The design you entered isn't supported! \n" << "Please, enter a valid design: \n";
+            cout << "1. Fancy  2. Simple \n";
+            continue;
+        }
+        break;    
+    }
+
+    cout << "Choose a colour: 1. Red  2. Black  3. Green  4. Blue  5. Gold  6. White \n";
+
+    while (true) {
+        if (!(cin >> colourPreference)) { 
+            cout << "Invalid format! \n" << "Integer is the only supported format.\n";
+            return; 
+        }
+        if (colourPreference > 6 || colourPreference < 1){
+            cout << "The colour you entered isn't supported! \n" << "Please, enter a valid colour: \n";
+            cout << "1. Red  2. Black  3. Green  4. Blue  5. Gold  6. White \n";
+            continue;
+        }
+        break;    
+    }
+
+    switch (colourPreference) {
+        case 1: R = 255; G = 0; B = 0; break;
+        case 2: R = 0; G = 0; B = 0; break;
+        case 3: R = 0; G = 255; B = 0; break;
+        case 4: R = 0; G = 0; B = 255; break;
+        case 5: R = 255; G = 215; B = 0; break;
+        case 6: R = 255; G = 255; B = 255; break;
+    }
+    int size = min(image.height, image.width) / 40;
+
+    if (size < 1) size = 1;
+
+    for (int i = 0; i < image.width; i++){
+        for (int j = 0; j < image.height; j++){
+            if ((i < size || j < size)  || (i >= (image.width - size) || j >= (image.height - size))){
+                image.setPixel(i,j,0,R);
+                image.setPixel(i,j,1,G);
+                image.setPixel(i,j,2,B);
+            }
+        }
+    }
+
+    if (designPreference == 1){
+        for (int i = 0; i < image.width; i++){
+            for (int j = 0; j < image.height; j++){
+                for (int k = 3; k <= 7; k += 2){
+                    if ((i < (size * k) && i > (size * (k - 1)) && j < (size * k)) || (j < (size * k) && j > (size * (k - 1)) && i < (size * k))){
+                        image.setPixel(i,j,0,R);
+                        image.setPixel(i,j,1,G);
+                        image.setPixel(i,j,2,B);
+                        for (short l = 0; l < image.channels; l++){
+                            image(image.width - 1 - i, image.height - 1 - j, l) = image(i,j,l);
+                        }
+                    }
+                    if ((i > (image.width - (size * k)) && i < (image.width - (size * (k - 1))) && j < (size * k)) || (j < (size * k) && j > (size * (k - 1)) && i > (image.width - (size * k)))){
+                        image.setPixel(i,j,0,R);
+                        image.setPixel(i,j,1,G);
+                        image.setPixel(i,j,2,B);
+                        for (short l = 0; l < image.channels; l++){
+                            image(image.width - 1 - i, image.height - 1 - j, l) = image(i,j,l);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    cout << "Frame Applied \n";
+    return;
+}
 void BlackWhite (Image& image){
  for (int i = 0;i <image.width;i++){
     for(int j = 0;j <image.height;j++){
@@ -20,37 +181,34 @@ void BlackWhite (Image& image){
 cout << "Black/White Applied \n " ;
 }
 
-void Rotate(Image& image, Image& image2, int angle){
-    if (angle != 90 && angle != 180 && angle != 270)
-    {
+void Rotate(Image& image, Image& image2, int angle) {
+
+    if (angle != 90 && angle != 180 && angle != 270) {
         cout << "Incorrect choice. Choose 90, 180, or 270." << endl;
         return;
     }
 
-    for (int i = 0; i < image.width; i++)
-    {
-        for (int j = 0; j < image.height; j++)
-        {
-            for (int k = 0; k < image.channels; k++)
-            {
-                if (angle == 90)
-                {
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+            for (int k = 0; k < image.channels; k++) {
+
+                if (angle == 90) {
                     image2(image.height - 1 - j, i, k) = image(i, j, k);
                 }
-                else if (angle == 180)
-                {
+                else if (angle == 180) {
                     image2(image.width - 1 - i, image.height - 1 - j, k) = image(i, j, k);
                 }
-                else if (angle == 270)
-                {
+                else if (angle == 270) {
                     image2(j, image.width - 1 - i, k) = image(i, j, k);
                 }
             }
         }
     }
-    cout << "Rotation Applied \n" ;
-}
 
+    image = image2;
+
+    cout << "Rotation Applied\n";
+}
 void grayScale (Image &image) {
     for (int i = 0; i < image.width; ++i) {
         for (int j = 0; j < image.height; ++j) {
@@ -68,13 +226,18 @@ void grayScale (Image &image) {
 }
 
 void flip(Image &image) {
-
-    cout << "\n" << "Directions :" << "\n";
-    cout << "1. Horizontally  2. Vertically" << "\n";
-    cout << "Choose: ";
-
     int dir;
-    cin >> dir;
+    while (true) {
+        cout << "\n" << "Directions :" << "\n";
+        cout << "1. Horizontally  2. Vertically" << "\n";
+        cout << "Choose: ";
+        cin >> dir;
+        if (dir != 1 && dir != 2) {
+            cout << "Invalid Direction \n";
+            continue;
+        }
+        break;
+    }
 
     Image flipped(image.width, image.height);
 
@@ -90,10 +253,6 @@ void flip(Image &image) {
                     flipped(i,j,k) =
                         image(i, image.height - 1 - j, k);
                 }
-                else {
-                    cout << "Invalid direction!" << "\n";
-                }
-
             }
         }
     }
@@ -102,11 +261,52 @@ void flip(Image &image) {
 
 }
 
+void invert(Image &image) {
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+            for (int k = 0; k < 3; k++) {
+
+
+                image(i,j,k) = 255 - image(i,j,k);
+            }
+        }
+    }
+    cout << "Invert Apllied\n";
+}
+void Darken_lighten(Image &image){
+    int x;
+    while (true) {
+        cout << "\n" << " dim or lighten :" << "\n";
+        cout << "1. dim  2. lighten" << "\n";
+        cout << "Choose: ";
+        cin >> x;
+        if (x != 1 && x != 2) {
+            cout << "Invalid Input \n";
+            continue;
+        }
+        break;
+    }
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+            for (int k = 0; k < 3; k++) {
+                if (x == 1) {
+                    image(i,j,k)=image(i,j,k)*0.5;
+
+                }
+                else if (x == 2) {
+                    image(i, j, k) = min(255,int(image(i, j, k) * 1.5));
+                }
+            }
+        }
+    }
+    cout << "Darken_Lightened Applied\n";
+}
+
+
 int main() {
 
     Image image;
-    Image image2;
-    int angle;
+
 
     bool loaded = false;
 
@@ -119,6 +319,8 @@ int main() {
         cout << "3. Flip" << "\n";
         cout << "4. Rotate" <<"\n" ;
         cout <<"5. Black and white" <<"\n" ;
+        cout <<"6. Invert Image" <<"\n" ;
+        cout <<"7. Darken_Lighten" <<"\n" ;
         cout << "9. Save" << "\n";
         cout << "0. Exit" << "\n";
         cout << "Choose: ";
@@ -133,7 +335,7 @@ int main() {
                 string fileName;
                 cout << "Enter image filename: ";
                 cin >> fileName;
-                string path = "SampleImages/" + fileName + ".jpg";
+                string path = "SampleImages/" + fileName + ".jpg" ;
                 image = Image(path);
 
                 loaded = true;
@@ -159,22 +361,29 @@ int main() {
             }
 
             case 4: {
+                Image image2;
+                int angle;
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
                 }
                     cout << "Enter rotation angle: ";
                     cin >> angle;
+                    while (angle != 90 && angle != 180 && angle != 270) {
+                     cout << "Incorrect choice. Choose 90, 180, or 270: ";
+                     cin >> angle;
+                    }
+
                     if (angle == 90 || angle == 270){
                      image2 = Image(image.height, image.width);
                      }
                     else if (angle == 180){
                      image2 = Image(image.width, image.height);
                      }
-                
-                
+
+
                 Rotate(image,image2,angle) ;
-                image = image2;
+
                 break;
             }
 
@@ -187,7 +396,22 @@ int main() {
               BlackWhite(image) ;
               break;
             }
-
+            case 6: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                invert(image);
+                break;
+            }
+            case 7: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                Darken_lighten(image);
+                break;
+            }
             case 9: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
