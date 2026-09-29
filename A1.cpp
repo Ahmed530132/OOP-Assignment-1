@@ -1,3 +1,29 @@
+/**
+* CS213 - Object-Oriented Programming
+ * Assignment 1 - Part 1
+ * Faculty of Computing and AI, Cairo University
+ * Instructor: Dr. Mohammad El-Ramly
+ * Section: [SectionNum]
+ *
+ * Team Members:
+ *   1. Ahmed Mohamed Abd-Elmaksoud Mohamed   - ID: 20250059
+ *   2. Adel Sherif Adel Mahmoud              - ID: 20250336
+ *   3. Moaz Medhat Sobhy                     - ID: 20250652
+ *   4. Jana Hasan Youssef Abd-Elshafey       - ID: 20251099
+ *
+ * Work Breakdown (Filters):
+ *   Ahmed - Filter 1: Grayscale Conversion
+ *   Ahmed - Filter 5: Flip Image
+ *   Adel  - Filter 2: Black & White
+ *   Adel  - Filter 6: Rotate Image
+ *   Moaz  - Filter 3: Invert Image
+ *   Moaz  - Filter 7: Darken and Lighten
+ *   Jana  - Filter 4: Adding a Frame
+ *   Jana  - Filter 8: Resizing Images
+ *
+ * Menu / Load / Save: All team
+ */
+
 #include <bits/stdc++.h>
 #include "Image_Class.h"
 using namespace std;
@@ -327,7 +353,7 @@ int main() {
         cout <<"9. Frame" <<"\n" ;
         cout << "10. Save" << "\n";
         cout << "0. Exit" << "\n";
-        cout << "Choose: ";
+        cout << "Choose (0 -> 10): ";
 
         int choice;
         cin >> choice;
