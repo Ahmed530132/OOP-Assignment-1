@@ -44,7 +44,7 @@ void resize(Image& image){
                 cout << "Invalid format! \n" << "Integer is the only supported format \n";
                 return;
             }
-        } 
+        }
         newImage = Image(newWidth,newHeight); 
         widthRatio = double(image.width) / newWidth;
         heightRatio = double(image.height) / newHeight;
@@ -58,7 +58,7 @@ void resize(Image& image){
         while (newRatio <= 0){
             cout << "Invalid ratio!\n" << "Please, enter a valid new ratio \n";
             if (!(cin >> newRatio)) {
-                cout << "Invalid format! \n" << "Integer/float is the only supported format \n";
+                cout << "Invalid format! \n" << "Integer/float are the only supported formats \n";
                 return;
             }
         }
@@ -224,7 +224,7 @@ void grayScale (Image &image) {
             }
         }
     }
-    cout << "Gray Scale Apllied\n";
+    cout << "Grayscale Applied\n";
 }
 
 void flip(Image &image) {
@@ -259,7 +259,7 @@ void flip(Image &image) {
         }
     }
     image = flipped;
-    cout << "Flip Apllied\n";
+    cout << "Flip Applied\n";
 
 }
 
@@ -273,7 +273,7 @@ void invert(Image &image) {
             }
         }
     }
-    cout << "Invert Apllied\n";
+    cout << "Invert Applied\n";
 }
 void Darken_lighten(Image &image){
     int x;
@@ -339,9 +339,11 @@ int main() {
                 string fileName;
                 cout << "Enter image filename: ";
                 cin >> fileName;
-                string path = "SampleImages/" + fileName + ".jpg";
+                string path = "SampleImages/" + fileName;
+                if (fileName.find('.') == string :: npos) {
+                    path += ".jpg";
+                }
                 image = Image(path);
-
                 loaded = true;
                 cout << "Image loaded successfully!\n";
                 break;
@@ -438,10 +440,24 @@ int main() {
                     cout << "Please load an image first!\n";
                     break;
                 }
-                string outputName;
-                cout << "Enter output filename: ";
+                int exOption;
+                string outputName, extensionPreference;
+                cout << "Enter output filename: \n";
                 cin >> outputName;
-                string path2 = outputName + ".jpg" ;
+                cout << "Enter output extension: 1. jpg  2. jpeg  3. bmp  4. png \n";
+                cin >> exOption;
+                while(exOption < 1 || exOption > 4){
+                    cout << "Invalid choice! \n";
+                    cout << "Please, enter valid output extension: 1. jpg  2. jpeg  3. bmp  4. png \n";
+                    cin >> exOption;
+                }
+                switch (exOption) {
+                    case 1: extensionPreference = "jpg"; break;
+                    case 2: extensionPreference = "jpeg"; break;
+                    case 3: extensionPreference = "bmp"; break;
+                    case 4: extensionPreference = "png"; break;
+                }
+                string path2 = outputName + "." + extensionPreference;
 
                 image.saveImage(path2);
 
