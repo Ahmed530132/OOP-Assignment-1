@@ -77,7 +77,6 @@ void resize(Image& image){
     }
     image = newImage;
     cout << "Resize Applied \n";
-    return;
 }
 
 void frame (Image& image){
@@ -162,7 +161,6 @@ void frame (Image& image){
         }
     }
     cout << "Frame Applied \n";
-    return;
 }
 void BlackWhite (Image& image){
  for (int i = 0;i <image.width;i++){
@@ -325,7 +323,9 @@ int main() {
         cout <<"5. Black and white" <<"\n" ;
         cout <<"6. Invert Image" <<"\n" ;
         cout <<"7. Darken_Lighten" <<"\n" ;
-        cout << "9. Save" << "\n";
+        cout <<"8. Resize" <<"\n" ;
+        cout <<"9. Frame" <<"\n" ;
+        cout << "10. Save" << "\n";
         cout << "0. Exit" << "\n";
         cout << "Choose: ";
 
@@ -371,18 +371,24 @@ int main() {
                     cout << "Please load an image first!\n";
                     break;
                 }
-                    cout << "Enter rotation angle: ";
+                
+                while (true) {
+                    cout << "Enter rotation angle: (90, 180, 270)";
                     cin >> angle;
-                    if (angle == 90 || angle == 270){
-                     image2 = Image(image.height, image.width);
-                     }
-                    else if (angle == 180){
-                     image2 = Image(image.width, image.height);
-                     }
-                
-                
+                    if (angle != 90 && angle != 180 && angle != 270) {
+                        cout << "Invalid Input!\n";
+                        continue;
+                    }
+                    break;
+                }
+                if (angle == 90 || angle == 270) {
+                    image2 = Image(image.height, image.width);
+                }
+                else if (angle == 180) {
+                    image2 = Image(image.width, image.height);
+                }
+
                 Rotate(image,image2,angle) ;
-         
                 break;
             }
 
@@ -411,7 +417,23 @@ int main() {
                 Darken_lighten(image);
                 break;
             }
+            case 8: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                resize(image);
+                break;
+            }
             case 9: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                frame(image);
+                break;
+            }
+            case 10: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
