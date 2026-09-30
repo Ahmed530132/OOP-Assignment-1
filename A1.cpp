@@ -3,7 +3,7 @@
  * Assignment 1 - Part 1
  * Faculty of Computing and AI, Cairo University
  * Instructor: Dr. Mohammad El-Ramly
- * Section: [SectionNum]
+ * Section: [S33, S34]
  *
  * Team Members:
  *   1. Ahmed Mohamed Abd-Elmaksoud Mohamed   - ID: 20250059
