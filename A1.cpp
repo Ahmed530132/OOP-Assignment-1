@@ -330,7 +330,131 @@ void Darken_lighten(Image &image){
     cout << "Darken_Lightened Applied\n";
 }
 
+void resizeToDimensions(Image& image, int newWidth, int newHeight) {  // New Resize function for the merge filter
 
+    double widthRatio = double(image.width) / newWidth;
+    double heightRatio = double(image.height) / newHeight;
+
+    Image newImage(newWidth, newHeight);
+
+    for (int i = 0; i < newImage.width; i++) {
+        for (int j = 0; j < newImage.height; j++) {
+
+            int oldI = min(int(round(i * widthRatio)),image.width - 1);
+            int oldJ = min(int(round(j * heightRatio)),image.height - 1);
+
+            for (int k = 0; k < image.channels; k++) {
+                newImage(i, j, k) = image(oldI, oldJ, k);
+            }
+        }
+    }
+
+    image = newImage;
+}
+
+void merge (Image &image) {
+    Image second_image;
+    string fileName;
+    cout << "Enter New Image Filename: ";
+    cin >> fileName;
+    string path = "SampleImages/" + fileName;
+    if (fileName.find('.') == string :: npos) {
+        path += ".jpg";
+    }
+    second_image = Image(path);
+
+    if (image.width == second_image.width && image.height == second_image.height) {
+        Image result(image.width,image.height);
+        for (int i = 0; i < image.width; ++i) {
+            for (int j = 0; j < image.height; ++j) {
+                for (int k = 0; k < 3; ++k) {
+                    result(i,j,k) = (image(i,j,k) + second_image(i,j,k)) / 2;
+                }
+            }
+        }
+        image = result;
+        cout << "Merge Applied\n";
+    }
+    else {
+        cout << "Images have different sizes.\n";
+        int choice = 0;
+        while (true) {
+            cout << "1. Resize to biggest dimensions\n";
+            cout << "2. Merge common area\n";
+            cout << "Choose:";
+            cin >> choice;
+            if (choice != 1 && choice != 2) {
+                cout << "Invalid Choice!\n";
+                continue;
+            }
+            break;
+        }
+        if (choice == 1) {
+            int max_width = max(image.width, second_image.width);
+            int max_height = max(image.height, second_image.height);
+
+            resizeToDimensions(image,max_width,max_height);
+            resizeToDimensions(second_image,max_width,max_height);
+
+            Image result(max_width,max_height);
+
+            for (int i = 0; i < max_width; ++i) {
+                for (int j = 0; j < max_height; ++j) {
+                    for (int k = 0; k < 3; ++k) {
+                        result(i,j,k) = (image(i,j,k) + second_image(i,j,k)) / 2;
+                    }
+                }
+            }
+            image = result;
+            cout << "Merge Applied\n";
+        }
+
+        else if (choice == 2) {
+            int min_width = min(image.width, second_image.width);
+            int min_height = min(image.height, second_image.height);
+
+            Image result(min_width,min_height);
+            for (int i = 0; i < min_width; ++i) {
+                for (int j = 0; j < min_height; ++j) {
+                    for (int k = 0; k < 3; ++k) {
+                        result(i,j,k) = (image(i,j,k) + second_image(i,j,k)) / 2;
+                    }
+                }
+            }
+            image = result;
+            cout << "Merge Applied\n";
+        }
+    }
+}
+
+void sunlight(Image& image) {
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+
+            int R = image(i, j, 0);
+            int G = image(i, j, 1);
+            int B = image(i, j, 2);
+
+            double l = 0.299 * R + 0.587 * G + 0.114 * B;
+
+            double factor = l / 255.0;
+
+            int newR = R + 30 * factor;
+            int newG = G + 20 * factor;
+            int newB = B - 15 * factor;
+
+            newR = min(255, max(0, newR));
+            newG = min(255, max(0, newG));
+            newB = min(255, max(0, newB));
+
+            image(i, j, 0) = newR;
+            image(i, j, 1) = newG;
+            image(i, j, 2) = newB;
+        }
+    }
+
+    cout << "Sunlight Applied\n";
+}
 int main() {
 
     Image image;
@@ -351,7 +475,9 @@ int main() {
         cout <<"7. Darken_Lighten" <<"\n" ;
         cout <<"8. Resize" <<"\n" ;
         cout <<"9. Frame" <<"\n" ;
-        cout << "10. Save" << "\n";
+        cout <<"10. Merge" <<"\n" ;
+        cout << "11. Sunlight" << "\n";
+        cout << "12. Save" << "\n";
         cout << "0. Exit" << "\n";
         cout << "Choose (0 -> 10): ";
 
@@ -462,6 +588,22 @@ int main() {
                 break;
             }
             case 10: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                merge(image);
+                break;
+            }
+            case 11: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                sunlight(image);
+                break;
+            }
+            case 12: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
