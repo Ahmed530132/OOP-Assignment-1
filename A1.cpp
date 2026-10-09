@@ -24,6 +24,7 @@
  * Menu / Load / Save: All team
  */
 
+#include <cmath>
 #include <bits/stdc++.h>
 #include "Image_Class.h"
 using namespace std;
@@ -455,6 +456,73 @@ void sunlight(Image& image) {
 
     cout << "Sunlight Applied\n";
 }
+
+void TV(Image& image){
+    for (int i = 0;i <image.width;i++){
+        for(int j = 0;j <image.height;j++){
+            for (int k = 0;k< image.channels;k++){
+                if (j % 10 < 5){
+                    image(i,j,k) = 0;
+            }
+        }
+    }
+}
+cout << "TV Lines Applied" <<endl; ;
+}
+
+
+void EdgeDetect(Image& image)
+{
+    for (int i = 0; i < image.width; i++)
+    {
+        for (int j = 0; j < image.height; j++)
+        {
+            int avg = (image(i, j, 0) + image(i, j, 1) + image(i, j, 2)) / 3;
+            image(i, j, 0) = avg;
+            image(i, j, 1) = avg;
+            image(i, j, 2) = avg;
+        }
+    }
+
+    Image image2(image.width, image.height);
+
+    for (int i = 0; i < image.width; i++)
+    {
+        for (int j = 0; j < image.height; j++)
+        {
+            image2(i, j, 0) = 255;
+            image2(i, j, 1) = 255;
+            image2(i, j, 2) = 255;
+        }
+    }
+
+    int limit = 17;
+
+    for (int i = 0; i < image.width - 1; i++)
+    {
+        for (int j = 0; j < image.height - 1; j++)
+        {
+            int c = image(i, j, 0);
+            int r = image(i + 1, j, 0);
+            int b = image(i, j + 1, 0);
+
+            int diff1 = abs(c - r);
+            int diff2 = abs(c - b);
+
+            if (diff1 > limit || diff2 > limit)
+            {
+                image2(i, j, 0) = 0;
+                image2(i, j, 1) = 0;
+                image2(i, j, 2) = 0;
+            }
+        }
+    }
+
+    image = image2;
+    cout << "Edge Detection Applied" << endl;
+}
+
+
 int main() {
 
     Image image;
@@ -477,9 +545,11 @@ int main() {
         cout <<"9. Frame" <<"\n" ;
         cout <<"10. Merge" <<"\n" ;
         cout << "11. Sunlight" << "\n";
-        cout << "12. Save" << "\n";
+        cout << "12. TV Lines " <<"\n" ;
+        cout <<"13. Edge Detection" <<"\n" ;
+        cout << "14. Save" << "\n";
         cout << "0. Exit" << "\n";
-        cout << "Choose (0 -> 10): ";
+        cout << "Choose (0 -> 14): ";
 
         int choice;
         cin >> choice;
@@ -603,7 +673,27 @@ int main() {
                 sunlight(image);
                 break;
             }
+            
             case 12: {
+                if (!loaded) {
+                cout << "Please load an image first!\n";
+                break;
+            }
+            TV(image);
+            break;
+            }
+            
+            case 13: {
+                if (!loaded) {
+                cout << "Please load an image first!\n";
+                break;
+            }
+            EdgeDetect(image) ;
+            break;
+            }
+            
+            
+            case 14: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
@@ -633,6 +723,7 @@ int main() {
                 break;
             }
 
+         
             case 0:
                 return 0;
 
