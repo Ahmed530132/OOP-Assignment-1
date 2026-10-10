@@ -25,11 +25,94 @@
  */
 
 #include <cmath>
+#include <vector>
 #include <bits/stdc++.h>
 #include "Image_Class.h"
 using namespace std;
 #define ll long long
 
+void oilPainting(Image& image) {
+    int radius, levels;
+
+    cout << "Enter brush radius (1 - 10, recommended 3): ";
+    if (!(cin >> radius)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid format! \nInteger is the only supported format \n";
+        return;
+    }
+    while (radius < 1 || radius > 10) {
+        cout << "Invalid radius! \nPlease, enter a value between 1 and 10: ";
+        if (!(cin >> radius)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid format! \nInteger is the only supported format \n";
+            return;
+        }
+    }
+
+    cout << "Enter intensity levels (5 - 255, recommended 30; higher = smoother sky/water): ";
+    if (!(cin >> levels)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid format! \nInteger is the only supported format \n";
+        return;
+    }
+    while (levels < 5 || levels > 255) {
+        cout << "Invalid levels! \nPlease, enter a value between 5 and 255: ";
+        if (!(cin >> levels)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid format! \nInteger is the only supported format \n";
+            return;
+        }
+    }
+
+    Image result(image.width, image.height);
+
+    vector<int> count(levels), sumR(levels), sumG(levels), sumB(levels);
+
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+
+            fill(count.begin(), count.end(), 0);
+            fill(sumR.begin(), sumR.end(), 0);
+            fill(sumG.begin(), sumG.end(), 0);
+            fill(sumB.begin(), sumB.end(), 0);
+
+            for (int x = i - radius; x <= i + radius; x++) {
+                for (int y = j - radius; y <= j + radius; y++) {
+                    if (x < 0 || y < 0 || x >= image.width || y >= image.height)
+                        continue;
+
+                    int R = image(x, y, 0);
+                    int G = image(x, y, 1);
+                    int B = image(x, y, 2);
+
+                    int intensity = (R + G + B) / 3;
+                    int bucket = intensity * levels / 256;
+
+                    count[bucket]++;
+                    sumR[bucket] += R;
+                    sumG[bucket] += G;
+                    sumB[bucket] += B;
+                }
+            }
+
+            int best = 0;
+            for (int b = 1; b < levels; b++) {
+                if (count[b] > count[best]) best = b;
+            }
+
+            result(i, j, 0) = sumR[best] / count[best];
+            result(i, j, 1) = sumG[best] / count[best];
+            result(i, j, 2) = sumB[best] / count[best];
+        }
+    }
+
+    image = result;
+    cout << "Oil Painting Applied \n";
+}
 void blur (Image& image){
     Image newImage = image, newHorizontal = image;
     int blurLevel;
@@ -115,7 +198,6 @@ void infraRed (Image& image){
     cout << "Infrared Applied \n";
     return;
 }
-
 void resize(Image& image){
     int inputOption, newWidth, newHeight;
     double newRatio, widthRatio, heightRatio;
@@ -190,7 +272,6 @@ void resize(Image& image){
     image = newImage;
     cout << "Resize Applied \n";
 }
-
 void frame (Image& image){
 
     int designPreference, colourPreference;
@@ -290,7 +371,6 @@ void BlackWhite (Image& image){
 }
 cout << "Black/White Applied \n " ;
 }
-
 void Rotate(Image& image, Image& image2, int angle){
     if (angle != 90 && angle != 180 && angle != 270)
     {
@@ -322,7 +402,6 @@ void Rotate(Image& image, Image& image2, int angle){
     image = image2;
     cout << "Rotation Applied \n" ;
 }
-
 void grayScale (Image &image) {
     for (int i = 0; i < image.width; ++i) {
         for (int j = 0; j < image.height; ++j) {
@@ -338,7 +417,6 @@ void grayScale (Image &image) {
     }
     cout << "Grayscale Applied\n";
 }
-
 void flip(Image &image) {
     int dir;
     while (true) {
@@ -374,7 +452,6 @@ void flip(Image &image) {
     cout << "Flip Applied\n";
 
 }
-
 void invert(Image &image) {
     for (int i = 0; i < image.width; i++) {
         for (int j = 0; j < image.height; j++) {
@@ -415,7 +492,6 @@ void Darken_lighten(Image &image){
     }
     cout << "Darken_Lightened Applied\n";
 }
-
 void resizeToDimensions(Image& image, int newWidth, int newHeight) {  // New Resize function for the merge filter
 
     double widthRatio = double(image.width) / newWidth;
@@ -437,7 +513,6 @@ void resizeToDimensions(Image& image, int newWidth, int newHeight) {  // New Res
 
     image = newImage;
 }
-
 void merge (Image &image) {
     Image second_image;
     string fileName;
@@ -512,7 +587,6 @@ void merge (Image &image) {
         }
     }
 }
-
 void sunlight(Image& image) {
     for (int i = 0; i < image.width; i++) {
         for (int j = 0; j < image.height; j++) {
@@ -541,7 +615,6 @@ void sunlight(Image& image) {
 
     cout << "Sunlight Applied\n";
 }
-
 void TV(Image& image){
     for (int i = 0;i <image.width;i++){
         for(int j = 0;j <image.height;j++){
@@ -554,8 +627,6 @@ void TV(Image& image){
 }
 cout << "TV Lines Applied" <<endl; ;
 }
-
-
 void EdgeDetect(Image& image)
 {
     for (int i = 0; i < image.width; i++)
@@ -606,7 +677,6 @@ void EdgeDetect(Image& image)
     image = image2;
     cout << "Edge Detection Applied" << endl;
 }
-
 void Skewing (Image &image) {
     int angle;
     cout << "Enter the degree of skewness\n";
@@ -667,9 +737,10 @@ int main() {
         cout << "14. Blur Effect" <<"\n" ;
         cout << "15. Infrared Image" <<"\n" ;
         cout << "16. Skewing" <<"\n" ;
-        cout << "17. Save" << "\n";
+        cout << "17. Oil Painting" <<"\n" ;
+        cout << "18. Save" << "\n";
         cout << "0. Exit" << "\n";
-        cout << "Choose (0 -> 17): ";
+        cout << "Choose (0 -> 18): ";
 
         int choice;
         cin >> choice;
@@ -835,6 +906,14 @@ int main() {
                 break;
             }
             case 17: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                oilPainting(image);
+                break;
+            }
+            case 18: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
