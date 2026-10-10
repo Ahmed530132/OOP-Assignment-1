@@ -607,6 +607,38 @@ void EdgeDetect(Image& image)
     cout << "Edge Detection Applied" << endl;
 }
 
+void Skewing (Image &image) {
+    int angle;
+    cout << "Enter the degree of skewness\n";
+    cin >> angle;
+
+    double radians = angle * acos(-1.0) / 180.0;
+    double shear = tan(radians);
+
+    int extraWidth = ceil(image.height * abs(shear));
+    int newWidth = image.width + extraWidth;
+
+    int offset = (shear < 0) ? extraWidth : 0;
+
+    Image result(newWidth,image.height);
+
+    for (int i = 0; i < newWidth; ++i) {
+        for (int j = 0; j < image.height; ++j) {
+            int oldX = round(i - offset - (image.height - j) * shear);
+
+            if (oldX >= 0 && oldX < image.width) {
+                for (int k = 0; k < 3; k++)
+                    result(i, j, k) = image(oldX, j, k);
+            }
+            else {
+                for (int k = 0; k < 3; k++)
+                    result(i, j, k) = 255;
+            }
+        }
+    }
+    image = result;
+    cout << "Skewing Applied" << endl;
+}
 
 int main() {
 
@@ -630,13 +662,14 @@ int main() {
         cout << "9. Frame" <<"\n" ;
         cout << "10. Merge" <<"\n" ;
         cout << "11. Sunlight" << "\n";
-        cout << "12. TV Lines " <<"\n" ;
+        cout << "12. TV Lines" <<"\n" ;
         cout << "13. Edge Detection" <<"\n" ;
         cout << "14. Blur Effect" <<"\n" ;
         cout << "15. Infrared Image" <<"\n" ;
-        cout << "16. Save" << "\n";
+        cout << "16. Skewing" <<"\n" ;
+        cout << "17. Save" << "\n";
         cout << "0. Exit" << "\n";
-        cout << "Choose (0 -> 16): ";
+        cout << "Choose (0 -> 17): ";
 
         int choice;
         cin >> choice;
@@ -708,9 +741,8 @@ int main() {
                     cout << "Please load an image first!\n";
                     break;
                 }
-
-              BlackWhite(image) ;
-              break;
+                BlackWhite(image) ;
+                break;
             }
             case 6: {
                 if (!loaded) {
@@ -765,18 +797,18 @@ int main() {
                 if (!loaded) {
                 cout << "Please load an image first!\n";
                 break;
-            }
-            TV(image);
-            break;
+                }
+                TV(image);
+                break;
             }
             
             case 13: {
                 if (!loaded) {
                 cout << "Please load an image first!\n";
                 break;
-            }
-            EdgeDetect(image) ;
-            break;
+                }
+                EdgeDetect(image) ;
+                break;
             }
             case 14: {
                 if (!loaded) {
@@ -794,8 +826,15 @@ int main() {
                 infraRed(image);
                 break;
             }
-            
             case 16: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                Skewing(image);
+                break;
+            }
+            case 17: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
@@ -825,7 +864,6 @@ int main() {
                 break;
             }
 
-         
             case 0:
                 return 0;
 
