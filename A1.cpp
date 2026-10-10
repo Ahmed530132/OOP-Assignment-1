@@ -30,6 +30,91 @@
 using namespace std;
 #define ll long long
 
+void blur (Image& image){
+    Image newImage = image, newHorizontal = image;
+    int blurLevel;
+    cout << "Enter your desired blur level on a scale from 1 -> 100: \n";
+    while(true){
+        if (!(cin >> blurLevel)){
+        cout << "Invalid format! \n" << "Integer is the only supported format. \n";
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Please, enter a valid blur level on a scale from 1 -> 100: \n";
+        continue;
+        }
+        if (blurLevel < 1 || blurLevel > 100){
+        cout << "Invalid blur level! \n" << "Please, enter a valid blur level on a scale from 1 -> 100: \n";
+        continue;
+        }
+        break;
+    }
+    for (int j = 0; j < image.height; j++){
+        for (int k = 0; k < image.channels; k++){
+            int sum = 0, count = 0;
+            for (int x = 0; x <= blurLevel; x++){
+                if (x < image.width){                
+                    sum += image(x,j,k);
+                    count++;
+                }
+            }
+            newHorizontal(0, j, k) = sum / count;
+            for (int i = 1; i < image.width; i++){
+                int prev_i = i - blurLevel - 1;
+                int fol_i = i + blurLevel;
+                if (prev_i >= 0){
+                    sum -= image(prev_i,j,k);
+                    count--;
+                }
+                if (fol_i < image.width){
+                    sum += image(fol_i,j,k);
+                    count++;
+                }
+                newHorizontal(i,j,k) = sum / count;
+            }
+            
+        }
+    }
+    for (int i = 0; i < image.width; i++){
+        for (int k = 0; k < image.channels; k++){
+            int sum = 0, count = 0;
+            for (int y = 0; y <= blurLevel; y++){
+                if (y < image.height){
+                    sum += newHorizontal(i, y, k);
+                    count++;
+                }
+            }
+            newImage(i,0,k) = sum / count;
+            for (int j = 1; j < image.height; j++){
+                int prev_j = j - blurLevel - 1;
+                int fol_j = j + blurLevel;
+                if (prev_j >= 0){
+                    sum -= newHorizontal(i,prev_j,k);
+                    count--;
+                }
+                if (fol_j < image.height){
+                    sum += newHorizontal(i,fol_j,k);
+                    count++;
+                }
+                newImage(i,j,k) = sum / count;
+            }
+        }
+    }
+    image = newImage;
+    cout << "Blur Applied \n";
+    return;
+}
+void infraRed (Image& image){
+    for (int i = 0; i < image.width; i++){
+        for (int j = 0; j < image.height; j++){
+            int newGreen = 255 - image(i,j,1), newBlue = 255 - image(i,j,2);
+            image.setPixel(i,j,0, 255);
+            image.setPixel(i,j,1, newGreen);
+            image.setPixel(i,j,2, newBlue);
+        }
+    }
+    cout << "Infrared Applied \n";
+    return;
+}
 
 void resize(Image& image){
     int inputOption, newWidth, newHeight;
@@ -538,18 +623,20 @@ int main() {
         cout << "2. Grayscale" << "\n";
         cout << "3. Flip" << "\n";
         cout << "4. Rotate" <<"\n" ;
-        cout <<"5. Black and white" <<"\n" ;
-        cout <<"6. Invert Image" <<"\n" ;
-        cout <<"7. Darken_Lighten" <<"\n" ;
-        cout <<"8. Resize" <<"\n" ;
-        cout <<"9. Frame" <<"\n" ;
-        cout <<"10. Merge" <<"\n" ;
+        cout << "5. Black and white" <<"\n" ;
+        cout << "6. Invert Image" <<"\n" ;
+        cout << "7. Darken_Lighten" <<"\n" ;
+        cout << "8. Resize" <<"\n" ;
+        cout << "9. Frame" <<"\n" ;
+        cout << "10. Merge" <<"\n" ;
         cout << "11. Sunlight" << "\n";
         cout << "12. TV Lines " <<"\n" ;
-        cout <<"13. Edge Detection" <<"\n" ;
-        cout << "14. Save" << "\n";
+        cout << "13. Edge Detection" <<"\n" ;
+        cout << "14. Blur Effect" <<"\n" ;
+        cout << "15. Infrared Image" <<"\n" ;
+        cout << "16. Save" << "\n";
         cout << "0. Exit" << "\n";
-        cout << "Choose (0 -> 14): ";
+        cout << "Choose (0 -> 16): ";
 
         int choice;
         cin >> choice;
@@ -691,9 +778,24 @@ int main() {
             EdgeDetect(image) ;
             break;
             }
-            
-            
             case 14: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                blur(image);
+                break;
+            }
+            case 15: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                infraRed(image);
+                break;
+            }
+            
+            case 16: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
