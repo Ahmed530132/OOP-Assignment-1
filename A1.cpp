@@ -1,3 +1,30 @@
+/**
+* CS213 - Object-Oriented Programming
+ * Assignment 1 - Part 1
+ * Faculty of Computing and AI, Cairo University
+ * Instructor: Dr. Mohammad El-Ramly
+ * Section: [S33, S34]
+ *
+ * Team Members:
+ *   1. Ahmed Mohamed Abd-Elmaksoud Mohamed   - ID: 20250059
+ *   2. Adel Sherif Adel Mahmoud              - ID: 20250336
+ *   3. Moaz Medhat Sobhy                     - ID: 20250652
+ *   4. Jana Hasan Youssef Abd-Elshafey       - ID: 20251099
+ *
+ * Work Breakdown (Filters):
+ *   Ahmed - Filter 1: Grayscale Conversion
+ *   Ahmed - Filter 5: Flip Image
+ *   Adel  - Filter 2: Black & White
+ *   Adel  - Filter 6: Rotate Image
+ *   Moaz  - Filter 3: Invert Image
+ *   Moaz  - Filter 7: Darken and Lighten
+ *   Jana  - Filter 4: Adding a Frame
+ *   Jana  - Filter 8: Resizing Images
+ *
+ * Menu / Load / Save: All team
+ */
+
+#include <cmath>
 #include <bits/stdc++.h>
 #include "Image_Class.h"
 using namespace std;
@@ -44,7 +71,7 @@ void resize(Image& image){
                 cout << "Invalid format! \n" << "Integer is the only supported format \n";
                 return;
             }
-        } 
+        }
         newImage = Image(newWidth,newHeight); 
         widthRatio = double(image.width) / newWidth;
         heightRatio = double(image.height) / newHeight;
@@ -58,7 +85,7 @@ void resize(Image& image){
         while (newRatio <= 0){
             cout << "Invalid ratio!\n" << "Please, enter a valid new ratio \n";
             if (!(cin >> newRatio)) {
-                cout << "Invalid format! \n" << "Integer/float is the only supported format \n";
+                cout << "Invalid format! \n" << "Integer/float are the only supported formats \n";
                 return;
             }
         }
@@ -77,7 +104,6 @@ void resize(Image& image){
     }
     image = newImage;
     cout << "Resize Applied \n";
-    return;
 }
 
 void frame (Image& image){
@@ -162,6 +188,90 @@ void frame (Image& image){
         }
     }
     cout << "Frame Applied \n";
+}
+void infraRed (Image& image){
+    for (int i = 0; i < image.width; i++){
+        for (int j = 0; j < image.height; j++){
+            int newGreen = 255 - image(i,j,1), newBlue = 255 - image(i,j,2);
+            image.setPixel(i,j,0, 255);
+            image.setPixel(i,j,1, newGreen);
+            image.setPixel(i,j,2, newBlue);
+        }
+    }
+    cout << "Infrared Applied \n";
+    return;
+}
+void blur (Image& image){
+    Image newImage = image, newHorizontal = image;
+    int blurLevel;
+    cout << "Enter your desired blur level on a scale from 1 -> 100: \n";
+    while(true){
+        if (!(cin >> blurLevel)){
+        cout << "Invalid format! \n" << "Integer is the only supported format. \n";
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Please, enter a valid blur level on a scale from 1 -> 100: \n";
+        continue;
+        }
+        if (blurLevel < 1 || blurLevel > 100){
+        cout << "Invalid blur level! \n" << "Please, enter a valid blur level on a scale from 1 -> 100: \n";
+        continue;
+        }
+        break;
+    }
+    for (int j = 0; j < image.height; j++){
+        for (int k = 0; k < image.channels; k++){
+            int sum = 0, count = 0;
+            for (int x = 0; x <= blurLevel; x++){
+                if (x < image.width){                
+                    sum += image(x,j,k);
+                    count++;
+                }
+            }
+            newHorizontal(0, j, k) = sum / count;
+            for (int i = 1; i < image.width; i++){
+                int prev_i = i - blurLevel - 1;
+                int fol_i = i + blurLevel;
+                if (prev_i >= 0){
+                    sum -= image(prev_i,j,k);
+                    count--;
+                }
+                if (fol_i < image.width){
+                    sum += image(fol_i,j,k);
+                    count++;
+                }
+                newHorizontal(i,j,k) = sum / count;
+            }
+            
+        }
+    }
+    for (int i = 0; i < image.width; i++){
+        for (int k = 0; k < image.channels; k++){
+            int sum = 0, count = 0;
+            for (int y = 0; y <= blurLevel; y++){
+                if (y < image.height){
+                    sum += newHorizontal(i, y, k);
+                    count++;
+                }
+            }
+            newImage(i,0,k) = sum / count;
+            for (int j = 1; j < image.height; j++){
+                int prev_j = j - blurLevel - 1;
+                int fol_j = j + blurLevel;
+                if (prev_j >= 0){
+                    sum -= newHorizontal(i,prev_j,k);
+                    count--;
+                }
+                if (fol_j < image.height){
+                    sum += newHorizontal(i,fol_j,k);
+                    count++;
+                }
+                newImage(i,j,k) = sum / count;
+            }
+        }
+    }
+    image = newImage;
+    cout << "Blur Applied \n";
     return;
 }
 void BlackWhite (Image& image){
@@ -226,7 +336,7 @@ void grayScale (Image &image) {
             }
         }
     }
-    cout << "Gray Scale Apllied\n";
+    cout << "Grayscale Applied\n";
 }
 
 void flip(Image &image) {
@@ -261,7 +371,7 @@ void flip(Image &image) {
         }
     }
     image = flipped;
-    cout << "Flip Apllied\n";
+    cout << "Flip Applied\n";
 
 }
 
@@ -275,7 +385,7 @@ void invert(Image &image) {
             }
         }
     }
-    cout << "Invert Apllied\n";
+    cout << "Invert Applied\n";
 }
 void Darken_lighten(Image &image){
     int x;
@@ -306,6 +416,197 @@ void Darken_lighten(Image &image){
     cout << "Darken_Lightened Applied\n";
 }
 
+void resizeToDimensions(Image& image, int newWidth, int newHeight) {  // New Resize function for the merge filter
+
+    double widthRatio = double(image.width) / newWidth;
+    double heightRatio = double(image.height) / newHeight;
+
+    Image newImage(newWidth, newHeight);
+
+    for (int i = 0; i < newImage.width; i++) {
+        for (int j = 0; j < newImage.height; j++) {
+
+            int oldI = min(int(round(i * widthRatio)),image.width - 1);
+            int oldJ = min(int(round(j * heightRatio)),image.height - 1);
+
+            for (int k = 0; k < image.channels; k++) {
+                newImage(i, j, k) = image(oldI, oldJ, k);
+            }
+        }
+    }
+
+    image = newImage;
+}
+
+void merge (Image &image) {
+    Image second_image;
+    string fileName;
+    cout << "Enter New Image Filename: ";
+    cin >> fileName;
+    string path = "SampleImages/" + fileName;
+    if (fileName.find('.') == string :: npos) {
+        path += ".jpg";
+    }
+    second_image = Image(path);
+
+    if (image.width == second_image.width && image.height == second_image.height) {
+        Image result(image.width,image.height);
+        for (int i = 0; i < image.width; ++i) {
+            for (int j = 0; j < image.height; ++j) {
+                for (int k = 0; k < 3; ++k) {
+                    result(i,j,k) = (image(i,j,k) + second_image(i,j,k)) / 2;
+                }
+            }
+        }
+        image = result;
+        cout << "Merge Applied\n";
+    }
+    else {
+        cout << "Images have different sizes.\n";
+        int choice = 0;
+        while (true) {
+            cout << "1. Resize to biggest dimensions\n";
+            cout << "2. Merge common area\n";
+            cout << "Choose:";
+            cin >> choice;
+            if (choice != 1 && choice != 2) {
+                cout << "Invalid Choice!\n";
+                continue;
+            }
+            break;
+        }
+        if (choice == 1) {
+            int max_width = max(image.width, second_image.width);
+            int max_height = max(image.height, second_image.height);
+
+            resizeToDimensions(image,max_width,max_height);
+            resizeToDimensions(second_image,max_width,max_height);
+
+            Image result(max_width,max_height);
+
+            for (int i = 0; i < max_width; ++i) {
+                for (int j = 0; j < max_height; ++j) {
+                    for (int k = 0; k < 3; ++k) {
+                        result(i,j,k) = (image(i,j,k) + second_image(i,j,k)) / 2;
+                    }
+                }
+            }
+            image = result;
+            cout << "Merge Applied\n";
+        }
+
+        else if (choice == 2) {
+            int min_width = min(image.width, second_image.width);
+            int min_height = min(image.height, second_image.height);
+
+            Image result(min_width,min_height);
+            for (int i = 0; i < min_width; ++i) {
+                for (int j = 0; j < min_height; ++j) {
+                    for (int k = 0; k < 3; ++k) {
+                        result(i,j,k) = (image(i,j,k) + second_image(i,j,k)) / 2;
+                    }
+                }
+            }
+            image = result;
+            cout << "Merge Applied\n";
+        }
+    }
+}
+
+void sunlight(Image& image) {
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+
+            int R = image(i, j, 0);
+            int G = image(i, j, 1);
+            int B = image(i, j, 2);
+
+            double l = 0.299 * R + 0.587 * G + 0.114 * B;
+
+            double factor = l / 255.0;
+
+            int newR = R + 30 * factor;
+            int newG = G + 20 * factor;
+            int newB = B - 15 * factor;
+
+            newR = min(255, max(0, newR));
+            newG = min(255, max(0, newG));
+            newB = min(255, max(0, newB));
+
+            image(i, j, 0) = newR;
+            image(i, j, 1) = newG;
+            image(i, j, 2) = newB;
+        }
+    }
+
+    cout << "Sunlight Applied\n";
+}
+
+void TV(Image& image){
+    for (int i = 0;i <image.width;i++){
+        for(int j = 0;j <image.height;j++){
+            for (int k = 0;k< image.channels;k++){
+                if (j % 10 < 5){
+                    image(i,j,k) = 0;
+            }
+        }
+    }
+}
+cout << "TV Lines Applied" <<endl; ;
+}
+
+
+void EdgeDetect(Image& image)
+{
+    for (int i = 0; i < image.width; i++)
+    {
+        for (int j = 0; j < image.height; j++)
+        {
+            int avg = (image(i, j, 0) + image(i, j, 1) + image(i, j, 2)) / 3;
+            image(i, j, 0) = avg;
+            image(i, j, 1) = avg;
+            image(i, j, 2) = avg;
+        }
+    }
+
+    Image image2(image.width, image.height);
+
+    for (int i = 0; i < image.width; i++)
+    {
+        for (int j = 0; j < image.height; j++)
+        {
+            image2(i, j, 0) = 255;
+            image2(i, j, 1) = 255;
+            image2(i, j, 2) = 255;
+        }
+    }
+
+    int limit = 17;
+
+    for (int i = 0; i < image.width - 1; i++)
+    {
+        for (int j = 0; j < image.height - 1; j++)
+        {
+            int c = image(i, j, 0);
+            int r = image(i + 1, j, 0);
+            int b = image(i, j + 1, 0);
+
+            int diff1 = abs(c - r);
+            int diff2 = abs(c - b);
+
+            if (diff1 > limit || diff2 > limit)
+            {
+                image2(i, j, 0) = 0;
+                image2(i, j, 1) = 0;
+                image2(i, j, 2) = 0;
+            }
+        }
+    }
+
+    image = image2;
+    cout << "Edge Detection Applied" << endl;
+}
+
 
 int main() {
 
@@ -321,13 +622,21 @@ int main() {
         cout << "1. Load Image" << "\n";
         cout << "2. Grayscale" << "\n";
         cout << "3. Flip" << "\n";
-        cout << "4. Rotate" <<"\n" ;
-        cout <<"5. Black and white" <<"\n" ;
-        cout <<"6. Invert Image" <<"\n" ;
-        cout <<"7. Darken_Lighten" <<"\n" ;
-        cout << "9. Save" << "\n";
+        cout << "4. Rotate" << "\n" ;
+        cout << "5. Black and white" << "\n" ;
+        cout << "6. Invert Image" << "\n" ;
+        cout << "7. Darken_Lighten" << "\n" ;
+        cout << "8. Resize" << "\n" ;
+        cout << "9. Frame" << "\n" ;
+        cout << "10. Merge" << "\n" ;
+        cout << "11. Sunlight" << "\n";
+        cout << "12. TV Lines " << "\n" ;
+        cout << "13. Edge Detection" << "\n" ;
+        cout << "14. Infrared Effect" << "\n";
+        cout << "15. Blur Image" << "\n";
+        cout << "16. Save" << "\n";
         cout << "0. Exit" << "\n";
-        cout << "Choose: ";
+        cout << "Choose (0 -> 16): ";
 
         int choice;
         cin >> choice;
@@ -339,9 +648,11 @@ int main() {
                 string fileName;
                 cout << "Enter image filename: ";
                 cin >> fileName;
-                string path = "SampleImages/" + fileName + ".jpg";
+                string path = "SampleImages/" + fileName;
+                if (fileName.find('.') == string :: npos) {
+                    path += ".jpg";
+                }
                 image = Image(path);
-
                 loaded = true;
                 cout << "Image loaded successfully!\n";
                 break;
@@ -371,18 +682,24 @@ int main() {
                     cout << "Please load an image first!\n";
                     break;
                 }
-                    cout << "Enter rotation angle: ";
+                
+                while (true) {
+                    cout << "Enter rotation angle: (90, 180, 270)";
                     cin >> angle;
-                    if (angle == 90 || angle == 270){
-                     image2 = Image(image.height, image.width);
-                     }
-                    else if (angle == 180){
-                     image2 = Image(image.width, image.height);
-                     }
-                
-                
+                    if (angle != 90 && angle != 180 && angle != 270) {
+                        cout << "Invalid Input!\n";
+                        continue;
+                    }
+                    break;
+                }
+                if (angle == 90 || angle == 270) {
+                    image2 = Image(image.height, image.width);
+                }
+                else if (angle == 180) {
+                    image2 = Image(image.width, image.height);
+                }
+
                 Rotate(image,image2,angle) ;
-         
                 break;
             }
 
@@ -411,15 +728,95 @@ int main() {
                 Darken_lighten(image);
                 break;
             }
+            case 8: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                resize(image);
+                break;
+            }
             case 9: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
                 }
-                string outputName;
-                cout << "Enter output filename: ";
+                frame(image);
+                break;
+            }
+            case 10: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                merge(image);
+                break;
+            }
+            case 11: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                sunlight(image);
+                break;
+            }
+            
+            case 12: {
+                if (!loaded) {
+                cout << "Please load an image first!\n";
+                break;
+                }
+                TV(image);
+                break;
+            }
+            
+            case 13: {
+                if (!loaded) {
+                cout << "Please load an image first!\n";
+                break;
+                }
+                EdgeDetect(image) ;
+                break;
+            }
+            case 14: {
+                if (!loaded) {
+                cout << "Please load an image first!\n";
+                break;
+                }
+                infraRed(image);
+                break;
+            }
+            case 15: {
+                if (!loaded) {
+                cout << "Please load an image first!\n";
+                break;
+                }
+                blur(image);
+                break;
+            }
+            case 16: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                int exOption;
+                string outputName, extensionPreference;
+                cout << "Enter output filename: \n";
                 cin >> outputName;
-                string path2 = outputName + ".jpg" ;
+                cout << "Enter output extension: 1. jpg  2. jpeg  3. bmp  4. png \n";
+                cin >> exOption;
+                while(exOption < 1 || exOption > 4){
+                    cout << "Invalid choice! \n";
+                    cout << "Please, enter valid output extension: 1. jpg  2. jpeg  3. bmp  4. png \n";
+                    cin >> exOption;
+                }
+                switch (exOption) {
+                    case 1: extensionPreference = "jpg"; break;
+                    case 2: extensionPreference = "jpeg"; break;
+                    case 3: extensionPreference = "bmp"; break;
+                    case 4: extensionPreference = "png"; break;
+                }
+                string path2 = outputName + "." + extensionPreference;
 
                 image.saveImage(path2);
 
@@ -427,6 +824,7 @@ int main() {
                 break;
             }
 
+         
             case 0:
                 return 0;
 
