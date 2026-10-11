@@ -709,7 +709,48 @@ void Skewing (Image &image) {
     image = result;
     cout << "Skewing Applied" << endl;
 }
+void crop (Image &image) {
+    int x, y, w, h;
+    cout << "Enter x y w h: ";
+    cin >> x >> y >> w >> h;
 
+    if (x < 0 || y < 0 || x + w > image.width || y + h > image.height) {
+        cout << "Invalid crop dimensions." << endl;
+        return;
+    }
+
+    Image cropped(w, h);
+
+    for (int i = 0; i < w; i++) {
+        for (int j = 0; j < h; j++) {
+            for (int k = 0; k < 3; k++) {
+                cropped(i, j, k) = image(i + x, j + y, k);
+            }
+        }
+    }
+    image = cropped;
+    cout << "Crop Applied" << endl;
+}
+void purple (Image &image) {
+
+    for (int i = 0; i < image.width; i++) {
+        for (int j = 0; j < image.height; j++) {
+
+            image(i, j, 0) = static_cast<unsigned char>(
+                min(255, static_cast<int>(image(i, j, 0) * 0.6))
+            );
+
+            image(i, j, 1) = static_cast<unsigned char>(
+                min(255, static_cast<int>(image(i, j, 1) * 0.3))
+            );
+
+            image(i, j, 2) = static_cast<unsigned char>(
+                min(255, static_cast<int>(image(i, j, 2) * 1.5))
+            );
+        }
+    }
+    cout << "Purple Applied" << endl;
+}
 int main() {
 
     Image image;
@@ -738,9 +779,11 @@ int main() {
         cout << "15. Infrared Image" <<"\n" ;
         cout << "16. Skewing" <<"\n" ;
         cout << "17. Oil Painting" <<"\n" ;
-        cout << "18. Save" << "\n";
+        cout << "18. Crop" <<"\n" ;
+        cout << "19. purple tint" <<"\n" ;
+        cout << "20. Save" << "\n";
         cout << "0. Exit" << "\n";
-        cout << "Choose (0 -> 18): ";
+        cout << "Choose (0 -> 20): ";
 
         int choice;
         cin >> choice;
@@ -914,6 +957,22 @@ int main() {
                 break;
             }
             case 18: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                crop(image);
+                break;
+            }
+            case 19: {
+                if (!loaded) {
+                    cout << "Please load an image first!\n";
+                    break;
+                }
+                purple(image);
+                break;
+            }
+            case 20: {
                 if (!loaded) {
                     cout << "Please load an image first!\n";
                     break;
