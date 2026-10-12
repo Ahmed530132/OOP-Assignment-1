@@ -709,14 +709,27 @@ void Skewing (Image &image) {
     image = result;
     cout << "Skewing Applied" << endl;
 }
-void crop (Image &image) {
+void crop(Image& image) {
     int x, y, w, h;
-    cout << "Enter x y w h: ";
-    cin >> x >> y >> w >> h;
 
-    if (x < 0 || y < 0 || x + w > image.width || y + h > image.height) {
-        cout << "Invalid crop dimensions." << endl;
-        return;
+    while (true) {
+        cout << "Image dimensions: " << image.width << " x " << image.height << endl;
+        cout << "Enter x, y, width, and height: ";
+
+        if (!(cin >> x >> y >> w >> h)) {
+            cout << "Please enter numbers only." << endl;
+            cin.clear();
+            cin.ignore(10000, '\n');
+            continue;
+        }
+
+        if (x >= 0 && y >= 0 && w > 0 && h > 0 &&
+            x < image.width && y < image.height &&
+            w <= image.width - x && h <= image.height - y) {
+            break;
+        }
+
+        cout << "Invalid dimensions. Please try again." << endl;
     }
 
     Image cropped(w, h);
@@ -724,12 +737,13 @@ void crop (Image &image) {
     for (int i = 0; i < w; i++) {
         for (int j = 0; j < h; j++) {
             for (int k = 0; k < 3; k++) {
-                cropped(i, j, k) = image(i + x, j + y, k);
+                cropped(i, j, k) = image(x + i, y + j, k);
             }
         }
     }
+
     image = cropped;
-    cout << "Crop Applied" << endl;
+    cout << "Crop applied successfully!" << endl;
 }
 void purple (Image &image) {
 
@@ -751,6 +765,7 @@ void purple (Image &image) {
     }
     cout << "Purple Applied" << endl;
 }
+
 int main() {
 
     Image image;
@@ -780,7 +795,7 @@ int main() {
         cout << "16. Skewing" <<"\n" ;
         cout << "17. Oil Painting" <<"\n" ;
         cout << "18. Crop" <<"\n" ;
-        cout << "19. purple tint" <<"\n" ;
+        cout << "19. Purple tint" <<"\n" ;
         cout << "20. Save" << "\n";
         cout << "0. Exit" << "\n";
         cout << "Choose (0 -> 20): ";
