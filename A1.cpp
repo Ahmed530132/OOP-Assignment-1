@@ -1,28 +1,26 @@
-/**
-* CS213 - Object-Oriented Programming
- * Assignment 1 - Part 1
+/*
+ * Project name: VisionX
+ * CS213 - Object-Oriented Programming
+ * Assignment 1 - Part 2
  * Faculty of Computing and AI, Cairo University
  * Instructor: Dr. Mohammad El-Ramly
- * Section: [S33, S34]
+ * Section: S33, S34
  *
  * Team Members:
- *   1. Ahmed Mohamed Abd-Elmaksoud Mohamed   - ID: 20250059
- *   2. Adel Sherif Adel Mahmoud              - ID: 20250336
- *   3. Moaz Medhat Sobhy                     - ID: 20250652
- *   4. Jana Hasan Youssef Abd-Elshafey       - ID: 20251099
+ *   1. Ahmed Mohamed Abd-Elmaksoud Mohamed - ID: 20250059
+ *   2. Adel Sherif Adel Mahmoud - ID: 20250336
+ *   3. Moaz Medhat Sobhy - ID: 20250652
+ *   4. Jana Hasan Youssef Abd-Elshafey - ID: 20251099
  *
  * Work Breakdown (Filters):
- *   Ahmed - Filter 1: Grayscale Conversion
- *   Ahmed - Filter 5: Flip Image
- *   Adel  - Filter 2: Black & White
- *   Adel  - Filter 6: Rotate Image
- *   Moaz  - Filter 3: Invert Image
- *   Moaz  - Filter 7: Darken and Lighten
- *   Jana  - Filter 4: Adding a Frame
- *   Jana  - Filter 8: Resizing Images
+ *   Ahmed - Filters 1, 5, 9, 13
+ *   Adel  - Filters 2, 6, 10, 14
+ *   Moaz  - Filters 3, 7, 11, 15
+ *   Jana  - Filters 4, 8, 12, 16
  *
- * Menu / Load / Save: All team
+ * Menu / Load / Save: All Team Members
  */
+
 
 #include <cmath>
 #include <vector>
