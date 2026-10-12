@@ -744,24 +744,13 @@ void crop(Image& image) {
     cout << "Crop applied successfully!" << endl;
 }
 void purple (Image &image) {
-
-    for (int i = 0; i < image.width; i++) {
-        for (int j = 0; j < image.height; j++) {
-
-            image(i, j, 0) = static_cast<unsigned char>(
-                min(255, static_cast<int>(image(i, j, 0) * 0.6))
-            );
-
-            image(i, j, 1) = static_cast<unsigned char>(
-                min(255, static_cast<int>(image(i, j, 1) * 0.3))
-            );
-
-            image(i, j, 2) = static_cast<unsigned char>(
-                min(255, static_cast<int>(image(i, j, 2) * 1.5))
-            );
-        }
-    }
-    cout << "Purple Applied" << endl;
+for (int i = 0; i < image.width; i++) {
+    for (int j = 0; j < image.height; j++) {
+        image(i, j, 0) = image(i, j, 0) * 0.6;
+        image(i, j, 1) = image(i, j, 1) * 0.3;
+        image(i, j, 2) = min(255, (int)(image(i, j, 2) * 1.5));    }
+}
+    cout << "Purple Tint Applied" << endl;
 }
 
 int main() {
